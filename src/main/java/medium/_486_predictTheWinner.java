@@ -102,6 +102,42 @@ public class _486_predictTheWinner {
         return dp[0][n - 1] >= 0;
     }
 
+    /**
+     * 一维动态规划（空间优化版本）
+     *
+     * 二维 DP 中 dp[i][j] 仅依赖 dp[i+1][j]（同列上一行，即更长区间）和 dp[i][j-1]（同行左一列，即更短区间）。
+     * 按区间长度从小到大递推时，可以用一维数组 dp[j] 原地覆盖：
+     *   - 更新前 dp[j] 保存的是上一轮（i+1 那一轮）的 dp[i+1][j]
+     *   - dp[j-1] 在本轮已被更新过，即 dp[i][j-1]
+     * 因此 nums[i] - dp[j] 与 nums[j] - dp[j-1] 即二维版本的两个分支，逻辑完全等价。
+     *
+     * 时间复杂度：O(n²)  空间复杂度：O(n)
+     *
+     * @param nums 输入数组
+     * @return 玩家 1 是否能获胜
+     */
+    private boolean maxScore_dp_v1(int[] nums) {
+        int n = nums.length;
+        int[] dp = new int[n];
+
+        // 初始化：区间长度为 1 时，dp[j] 表示仅剩 nums[j] 时先手（玩家 1）的得分差
+        for (int i = 0; i < n; i++) {
+            dp[i] = nums[i];
+        }
+
+        // 外层 i 递减遍历区间左端点，内层 j 递增遍历区间右端点
+        // 等价于按区间长度 len 从 2 到 n 逐步递推
+        for (int i = n - 2; i >= 0; i--) {
+            for (int j = i + 1; j < n; j++) {
+                // 更新前 dp[j] = 上一轮 dp[i+1][j]
+                // dp[j-1]      = 本轮已更新的 dp[i][j-1]
+                dp[j] = Math.max(nums[i] - dp[j], nums[j] - dp[j - 1]);
+            }
+        }
+
+        return dp[n - 1] >= 0;
+    }
+
 
 
 
@@ -111,6 +147,8 @@ public class _486_predictTheWinner {
         System.out.println(solution.predictTheWinner(new int[]{1, 5, 233, 7}));
         System.out.println(solution.maxScore_dp(new int[]{1, 5, 2}));
         System.out.println(solution.maxScore_dp(new int[]{1, 5, 233, 7}));
+        System.out.println(solution.maxScore_dp_v1(new int[]{1, 5, 2}));
+        System.out.println(solution.maxScore_dp_v1(new int[]{1, 5, 233, 7}));
     }
 
 }
